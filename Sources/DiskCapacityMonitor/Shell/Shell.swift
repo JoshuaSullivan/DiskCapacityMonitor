@@ -14,10 +14,15 @@ enum Shell {
     /// Runs `executable` with `arguments` and returns its captured output.
     /// - Throws: If the process fails to launch.
     @discardableResult
-    static func run(_ executable: String, _ arguments: [String]) throws -> ShellResult {
+    static func run(
+        _ executable: String,
+        _ arguments: [String],
+        environment: [String: String]? = nil
+    ) throws -> ShellResult {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
+        process.environment = environment
 
         let outPipe = Pipe()
         let errPipe = Pipe()

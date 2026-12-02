@@ -14,6 +14,7 @@ final class StatusItemController: NSObject {
     private var wakeObserver: NSObjectProtocol?
 
     private var simResetController: SimulatorResetWindowController?
+    private var gitCleanupController: GitCleanupWindowController?
     private var settingsController: SettingsWindowController?
 
     // MARK: Lifecycle
@@ -160,10 +161,6 @@ final class StatusItemController: NSObject {
         derived.target = self
         submenu.addItem(derived)
 
-        let defender = NSMenuItem(title: "Delete Windows Defender Logs", action: #selector(runDefenderLogs), keyEquivalent: "")
-        defender.target = self
-        submenu.addItem(defender)
-
         let symbols = NSMenuItem(title: "Prune Outdated Device Symbols", action: #selector(runDeviceSymbols), keyEquivalent: "")
         symbols.target = self
         submenu.addItem(symbols)
@@ -175,6 +172,11 @@ final class StatusItemController: NSObject {
         let resetSims = NSMenuItem(title: "Reset Simulators…", action: #selector(resetSimulators), keyEquivalent: "")
         resetSims.target = self
         submenu.addItem(resetSims)
+
+        let git = NSMenuItem(title: "Git cleanup", action: #selector(runGitCleanup), keyEquivalent: "")
+        git.identifier = NSUserInterfaceItemIdentifier("GitCleanupMenuItem")
+        git.target = self
+        submenu.addItem(git)
 
         parent.submenu = submenu
         return parent
@@ -196,10 +198,6 @@ final class StatusItemController: NSObject {
         CleanupRunner.run(DerivedDataCleanup()) { [weak self] in self?.refresh() }
     }
 
-    @objc private func runDefenderLogs() {
-        CleanupRunner.run(DefenderLogsCleanup()) { [weak self] in self?.refresh() }
-    }
-
     @objc private func runDeviceSymbols() {
         CleanupRunner.run(DeviceSupportCleanup()) { [weak self] in self?.refresh() }
     }
@@ -219,6 +217,19 @@ final class StatusItemController: NSObject {
             }
         }
         simResetController = controller
+        controller.show()
+    }
+
+    @objc private func runGitCleanup() {
+        if let gitCleanupController {
+            gitCleanupController.show()
+            return
+        }
+        let controller = GitCleanupWindowController { [weak self] in
+            self?.gitCleanupController = nil
+            self?.refresh()
+        }
+        gitCleanupController = controller
         controller.show()
     }
 

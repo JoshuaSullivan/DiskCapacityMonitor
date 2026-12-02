@@ -30,8 +30,8 @@ EXECUTABLE_NAME="DiskCapacityMonitor"
 APP_NAME="${APP_NAME:-DiskCapacityMonitor}"          # .app bundle base name
 DISPLAY_NAME="${DISPLAY_NAME:-Disk Capacity Monitor}"
 BUNDLE_ID="${BUNDLE_ID:-com.diskcapacitymonitor.DiskCapacityMonitor}"
-SHORT_VERSION="${SHORT_VERSION:-1.0}"
-BUILD_VERSION="${BUILD_VERSION:-1}"
+SHORT_VERSION="${SHORT_VERSION:-1.1}"
+BUILD_VERSION="${BUILD_VERSION:-2}"
 MIN_MACOS="${MIN_MACOS:-14.0}"
 INSTALL_DIR="${INSTALL_DIR:-/Applications}"
 
@@ -39,6 +39,7 @@ INSTALL_DIR="${INSTALL_DIR:-/Applications}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+SWIFT_BUILD_PATH="${SWIFT_BUILD_PATH:-${ROOT_DIR}/.build}"
 DIST_DIR="${ROOT_DIR}/dist"
 APP_BUNDLE="${DIST_DIR}/${APP_NAME}.app"
 
@@ -83,8 +84,8 @@ log "Signing identity: ${IDENTITY}"
 # ── Build (release) ───────────────────────────────────────────────────────────
 
 log "Building release binary…"
-swift build -c release --package-path "$ROOT_DIR"
-BIN_PATH="$(swift build -c release --package-path "$ROOT_DIR" --show-bin-path)/${EXECUTABLE_NAME}"
+swift build -c release --package-path "$ROOT_DIR" --scratch-path "$SWIFT_BUILD_PATH"
+BIN_PATH="$(swift build -c release --package-path "$ROOT_DIR" --scratch-path "$SWIFT_BUILD_PATH" --show-bin-path)/${EXECUTABLE_NAME}"
 [[ -f "$BIN_PATH" ]] || { echo "error: built binary not found at $BIN_PATH" >&2; exit 1; }
 
 # ── Assemble the .app bundle ─────────────────────────────────────────────────
@@ -144,7 +145,6 @@ if $INSTALL; then
     echo "Next steps:"
     echo "  1. Open ${DISPLAY_NAME} from ${INSTALL_DIR} (or: open \"$DEST\")."
     echo "  2. In its menu, choose Settings… → Startup → enable \"Launch at login\"."
-    echo "  3. Grant Full Disk Access if you plan to clear Windows Defender logs."
 else
     log "Skipping install (--no-install). Built bundle is at: ${APP_BUNDLE}"
 fi
