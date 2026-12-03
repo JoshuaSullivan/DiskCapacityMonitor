@@ -15,6 +15,7 @@ final class StatusItemController: NSObject {
 
     private var simResetController: SimulatorResetWindowController?
     private var gitCleanupController: GitCleanupWindowController?
+    private var derivedDataController: DerivedDataCleanupWindowController?
     private var settingsController: SettingsWindowController?
 
     // MARK: Lifecycle
@@ -195,7 +196,16 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func runDerivedData() {
-        CleanupRunner.run(DerivedDataCleanup()) { [weak self] in self?.refresh() }
+        if let derivedDataController {
+            derivedDataController.show()
+            return
+        }
+        let controller = DerivedDataCleanupWindowController(
+            onFinished: { [weak self] in self?.refresh() },
+            onClose: { [weak self] in self?.derivedDataController = nil }
+        )
+        derivedDataController = controller
+        controller.show()
     }
 
     @objc private func runDeviceSymbols() {

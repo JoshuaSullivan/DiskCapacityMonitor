@@ -30,8 +30,8 @@ EXECUTABLE_NAME="DiskCapacityMonitor"
 APP_NAME="${APP_NAME:-DiskCapacityMonitor}"          # .app bundle base name
 DISPLAY_NAME="${DISPLAY_NAME:-Disk Capacity Monitor}"
 BUNDLE_ID="${BUNDLE_ID:-com.diskcapacitymonitor.DiskCapacityMonitor}"
-SHORT_VERSION="${SHORT_VERSION:-1.1}"
-BUILD_VERSION="${BUILD_VERSION:-2}"
+SHORT_VERSION="${SHORT_VERSION:-1.2}"
+BUILD_VERSION="${BUILD_VERSION:-3}"
 MIN_MACOS="${MIN_MACOS:-14.0}"
 INSTALL_DIR="${INSTALL_DIR:-/Applications}"
 

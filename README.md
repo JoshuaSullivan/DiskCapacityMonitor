@@ -15,8 +15,16 @@ offers one-click cleanup shortcuts useful on a developer machine.
 - **Periodic refresh** every 20–60s (default 30s) while awake; the timer pauses on
   system sleep and refreshes again on wake. A manual **Refresh Now** is also available.
 - **Free Up Space** shortcuts:
-  - **Delete Derived Data…** — clears Xcode's Derived Data (reads
-    `IDECustomDerivedDataLocation`, falling back to the default path). *Confirms first.*
+  - **Delete Derived Data…** — review and selectively purge Xcode's Derived Data.
+    **Smart** (the default) maps `info.plist` workspace paths to existing Git
+    checkouts and linked worktrees, including detached HEAD, and protects their
+    build folders. Only confidently missing source paths outside live checkouts
+    are preselected; shared caches and uncertain ownership are unchecked for
+    manual review. **Total** offers every top-level item, including active build
+    folders and shared caches; use All/None or individual checkboxes.
+    Both modes confirm before permanently deleting the selection and report
+    progress per top-level item, not per nested file. Stop takes effect after the
+    current item; individual failures are reported without stopping other items.
   - **Prune Outdated Device Symbols** — removes superseded folders in
     `~/Library/Developer/Xcode/iOS DeviceSupport` (and tvOS/watchOS), keeping the newest
     OS version per device.
@@ -61,6 +69,18 @@ Local-file and custom-transfer endpoints are skipped because their batch respons
 do not establish that an object is actually recoverable from the remote.
 Missing tools or remote access are reported without deleting unverified cache files.
 No aggressive Git pruning, remote deletion, or blanket `git clean` is performed.
+
+Derived Data cleanup reads `IDECustomDerivedDataLocation`, falling back to
+`~/Library/Developer/Xcode/DerivedData`; it does not search other per-project or
+command-line build locations. Discovery uses metadata and local Git commands,
+not a machine-wide repository scan. Xcode does not reliably record historical
+branch ownership, so switching branches in the same live checkout does not make
+its build folder stale. Missing/corrupt metadata, metadata-less companion folders,
+non-Git projects, and unavailable source volumes require manual review.
+Quit Xcode and stop builds before purging: ownership is rechecked, but concurrent
+writers cannot be made safe by a preview. Sizes and reported removed bytes are
+estimates; actual free-space gains can differ. The Derived Data root is retained,
+and deletion does not follow symlinks or cross mounted filesystem boundaries.
 
 ## Packaging & launch at login
 
